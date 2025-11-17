@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <meta name="description" content="" />
+  <meta name="author" content="" />
+  <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico" />
+  <title>Edumart - Educational Template</title>
+  <link href="css/reset.css" rel="stylesheet" />
+  <link href="css/fonts.css" rel="stylesheet" />
+  <link href="assets/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+  <link href="assets/iconmoon/css/iconmoon.css" rel="stylesheet" />
+  <link href="css/custom.css" rel="stylesheet" />
+
+  <style>
+    @keyframes fadeInUp { from {opacity:0; transform:translateY(30px);} to {opacity:1; transform:translateY(0);} }
+    @keyframes pulseGlow {
+      0%,100% { filter: drop-shadow(0 0 10px rgba(0,191,255,0.7)) drop-shadow(0 0 20px rgba(0,191,255,0.4)); }
+      50% { filter: drop-shadow(0 0 25px rgba(0,191,255,1)) drop-shadow(0 0 45px rgba(0,191,255,0.8)); }
+    }
+    @keyframes spin { 0% {transform: rotate(0deg);} 100% {transform: rotate(360deg);} }
+    @keyframes dots { 0% {content:"";} 25% {content:".";} 50% {content:"..";} 75% {content:"...";} 100% {content:"";} }
+    .dots::after { content:""; display:inline-block; animation:dots 1.5s steps(4,end) infinite; }
+    button:hover { background:linear-gradient(90deg,#00bfff,#007bff); box-shadow:0 0 15px rgba(0,191,255,0.6); transform:scale(1.05); }
+    input:focus { background:rgba(255,255,255,0.25); box-shadow:0 0 10px rgba(0,191,255,0.6); }
+  </style>
+</head>
+<body class="fill-bg">
+
+  <!-- CHAP support (TAMBAHAN, tidak mengubah tampilan) -->
+  $(if chap-id)
+  <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+    <input type="hidden" name="username" />
+    <input type="hidden" name="password" />
+    <input type="hidden" name="dst" value="$(link-orig)" />
+    <input type="hidden" name="popup" value="true" />
+  </form>
+  <script src="md5.js"></script>
+  $(endif)
+
+  <section class="login-wrapper" style="display:flex; justify-content:center; align-items:center; min-height:100vh; background:url('images/bg-wihome.jpg') no-repeat center center/cover; font-family:'Poppins',sans-serif; padding:20px;">
+    <div id="loginBox" class="login" style="width:100%; max-width:420px; background:rgba(0,0,0,0.45); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.2); border-radius:25px; box-shadow:0 8px 32px rgba(0,0,0,0.4); padding:40px 30px; text-align:center; color:#fff; animation:fadeInUp 1.2s ease forwards; opacity:0;">
+
+      <!-- LOGO -->
+      <div class="login-logo" style="margin-bottom:20px;">
+        <img src="images/login-logo.png" alt="Wi-Home Net" style="max-width:160px; width:100%; animation:pulseGlow 3s infinite ease-in-out;" />
+      </div>
+
+      <!-- PT NAME -->
+      <h2 style="font-size:20px; font-weight:800; color:#fff; text-shadow:0 0 20px rgba(0,191,255,0.9), 0 0 45px rgba(0,191,255,0.5); letter-spacing:1.2px; margin-bottom:10px;">PT Netindo Persada Nusantara</h2>
+      <p style="margin-bottom:25px; font-size:13px; color:#dcdcdc;">Internet Cepat &amp; Stabil untuk Keluarga Indonesia</p>
+
+      <!-- FORM LOGIN -->
+      <form id="loginForm" action="$(link-login-only)" method="post" $(if chap-id) onsubmit="return doLogin();" $(endif)>
+        <input type="hidden" name="dst" value="$(link-orig)" />
+        <input type="hidden" name="popup" value="true" />
+
+        <input id="voucherInput" name="username" type="text" placeholder="Masukkan kode voucher" required autofocus
+          style="width:100%; padding:14px 15px; margin-bottom:20px; border:none; border-radius:12px; font-size:16px; background:rgba(255,255,255,0.18); color:#ffffff; text-align:center; outline:none; transition:all .3s; font-weight:500; box-shadow:inset 0 0 8px rgba(255,255,255,0.2);" />
+        <input id="hiddenPassword" name="password" type="hidden" value="" />
+
+        <!-- Error -->
+        <div id="errorMsg" style="padding-bottom:10px; color:#ffb3b3; font-size:14px;"></div>
+
+        <!-- Tombol voucher -->
+        <button id="submitBtn" type="submit" style="width:100%; background:linear-gradient(90deg,#007bff,#00bfff); color:#fff; border:none; padding:13px; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer; transition:all .4s ease;">Masuk Sekarang 🚀</button>
+
+        <!-- Loading (pro spinner) -->
+        <div id="loading" style="display:none; margin-top:20px; font-size:15px; color:#00bfff; text-align:center;">
+          <div style="display:flex; justify-content:center; align-items:center; gap:10px;">
+            <div class="spinner" style="width:22px; height:22px; border:3px solid rgba(0,191,255,0.2); border-top:3px solid #00bfff; border-radius:50%; animation:spin 1s linear infinite;"></div>
+            <span style="font-weight:600; letter-spacing:.5px;">Sedang memproses</span>
+          </div>
+        </div>
+
+        <!-- QR Login -->
+        <a href="https://laksa19.github.io/myqr?qr=1" class="qr-btn" style="display:block; margin-top:20px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.3); padding:11px; border-radius:14px; font-size:15px; font-weight:600; color:#fff; text-decoration:none; transition:.3s; backdrop-filter:blur(10px);">
+          <i class="fa fa-qrcode" aria-hidden="true"></i>&nbsp;&nbsp;Masuk via QR Code
+        </a>
+      </form>
+
+      <!-- KONTAK WHATSAPP -->
+      <a href="https://wa.me/6285277751415" target="_blank" style="display:block; width:100%; text-align:center; padding:12px; margin-top:12px; border-radius:12px; font-size:16px; font-weight:600; color:#25D366; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.2); backdrop-filter:blur(12px); text-decoration:none; transition:.4s ease;"
+        onmouseover="this.style.background='rgba(37,211,102,0.15)'; this.style.boxShadow='0 0 20px rgba(37,211,102,0.5)';"
+        onmouseout="this.style.background='rgba(0,0,0,0.45)'; this.style.boxShadow='none';">
+        Kontak Pengaduan <i class="fa fa-whatsapp" style="margin-right:8px;"></i> <strong>(62+) 877-7575-1415</strong>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Libs (gunakan forward slash /) -->
+  <script src="js/jquery.min.js"></script>
+  <script src="assets/bootstrap/js/bootstrap.min.js"></script>
+  <script src="js/custom.js"></script>
+
+  <!-- Error Handling (membaca $(error) dari MikroTik) -->
+  <script>
+    (function(){
+      $(if error)
+        var raw = '$(error)';
+        var msg = raw.toLowerCase();
+        var out = '';
+        if (msg.includes('invalid')) out = 'Voucher yang Anda masukkan salah.';
+        else if (msg.includes('already')) out = 'Voucher sudah aktif di perangkat lain.';
+        else if (msg.includes('uptime')) out = 'Masa aktif voucher sudah habis.';
+        else if (msg.includes('not found')) out = 'Voucher tidak ditemukan.';
+        else if (msg.includes('session limit') || msg.includes('no more sessions')) out = 'Batas sesi sudah tercapai, logout dari perangkat lain dulu.';
+        else out = 'Terjadi kesalahan: ' + raw;
+        document.getElementById('errorMsg').textContent = out;
+      $(endif)
+    })();
+  </script>
+
+  <!-- Login Handler tunggal -->
+  <script>
+    // Efek siang/malam
+    (function(){
+      var hour = new Date().getHours();
+      var box = document.getElementById('loginBox');
+      if (!box) return;
+      if (hour >= 18 || hour <= 5) {
+        box.style.background = 'rgba(0,0,0,0.45)';
+        box.style.border = '1px solid rgba(255,255,255,0.15)';
+      } else {
+        box.style.background = 'rgba(255,255,255,0.12)';
+        box.style.border = '1px solid rgba(255,255,255,0.2)';
+      }
+    })();
+
+    // Handler login sesuai CHAP
+    $(if chap-id)
+    function doLogin(){
+      var userInput = document.getElementById('voucherInput');
+      if(!userInput || !userInput.value) return false;
+
+      // asumsi umum: username = voucher, password = voucher
+      var voucher = userInput.value;
+
+      // isi juga hidden password agar aman jika router fallback ke PAP
+      var hp = document.getElementById('hiddenPassword');
+      if (hp) hp.value = voucher;
+
+      document.sendin.username.value = voucher;
+      // CHAP hash: MD5(chap-id + password + chap-challenge)
+      document.sendin.password.value = hexMD5('$(chap-id)' + voucher + '$(chap-challenge)');
+
+      var btn = document.getElementById('submitBtn');
+      var loading = document.getElementById('loading');
+      if(btn && loading){ btn.style.display='none'; loading.style.display='block'; }
+      document.sendin.submit();
+      return false; // cegah submit form asli
+    }
+    $(else)
+    function doLogin(){
+      // PAP/non-CHAP: kirim username=voucher dan password=voucher via hidden field
+      var userInput = document.getElementById('voucherInput');
+      if(!userInput || !userInput.value) return false;
+      var voucher = userInput.value;
+      var hp = document.getElementById('hiddenPassword');
+      if (hp) hp.value = voucher;
+
+      var btn = document.getElementById('submitBtn');
+      var loading = document.getElementById('loading');
+      if(btn && loading){ btn.style.display='none'; loading.style.display='block'; }
+      return true; // submit normal
+    }
+    $(endif)
+  </script>
+
+  <noscript>
+    <div style="max-width:440px;margin:20px auto; background:#222; color:#fff; padding:12px; border-radius:10px;">
+      JavaScript diperlukan untuk proses login. Silakan aktifkan JavaScript pada browser Anda.
+    </div>
+  </noscript>
+</body>
+</html>
